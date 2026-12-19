@@ -22,7 +22,7 @@ The rounds repeat until your piece wins.
 
 ## Why this fork exists
 
-This repo is a fork of the [gauntlet-loop skill](https://github.com/robonuggets/gauntlet-loop) by RoboNuggets. The original skill turns on ultracode, a Claude Code mode that runs agents at `xhigh` effort. At `xhigh`, a task uses about 2.4 times the output tokens of `medium`. The original skill also splits the work into many small pieces, and it stops a piece only when that piece wins. Every piece and every round starts new agents, and each agent spends thousands of tokens before it does any work. We ran it on a docs task for a small C library, on a Pro plan. The task hit the five-hour usage limit several times.
+This repo is a fork of the [gauntlet-loop skill](https://github.com/robonuggets/gauntlet-loop) by RoboNuggets. The original skill turns on ultracode, a Claude Code mode that runs agents at `xhigh` effort. At `xhigh`, a task uses about 2.4 times the output tokens of `medium`. The original skill also splits the work into many small pieces, and it stops a piece only when that piece wins. Every piece and every round starts new agents, and each agent spends thousands of tokens before it does any work. I ran it on a docs task for a small C library, on a Pro plan. The task hit the five-hour usage limit several times.
 
 This fork keeps the loop and spends fewer tokens on it.
 
