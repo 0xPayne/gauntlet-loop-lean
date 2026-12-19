@@ -1,6 +1,7 @@
-<p align="center">
-  <img src="media/banner-v2.png" alt="gauntlet lean, next to a verdict from its critic" width="100%">
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="media/banner-v3-dark.png">
+  <img src="media/banner-v3.png" alt="gauntlet lean, next to a verdict from its critic" width="100%">
+</picture>
 
 # Gauntlet Lean
 
