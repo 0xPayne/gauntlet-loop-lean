@@ -73,9 +73,9 @@ Build [GOAL].
 
 The bar is [BAR, naming the page or section that each piece competes with]. Capture any bar files that are missing from .gauntlet/bar/: [CAPTURE]. Capture with commands that write straight to .gauntlet/bar/, and do not read the captured files yourself. After that, nobody fetches the bar again.
 
-Make one piece for each bar part named above, at most 5. Before round one, write each piece and its bar files to .gauntlet/progress.md. If that file already lists pieces, keep them and resume from the last entry.
+Make exactly one piece for each bar part named above, at most 5, and never split a bar part further. Before round one, write each piece and its bar files to .gauntlet/progress.md. If that file already lists pieces, keep them and resume from the last entry.
 
-A round is one gauntlet-builder run, then one fresh gauntlet-critic run. Before each critic run, pick A or B at random for ours. Tell the builder to save its output for the critic as .gauntlet/blind/<piece>/<letter>, with the bar part's file extension and in the same format. Copy the bar part to the other letter with cp, and replace [NAMES] in text files with sed. Do not open either file. Tell the critic only what kind of piece it is. After the verdict, add an entry to .gauntlet/progress.md with the round, which letter was ours, the winner, and the gaps. Send all of the gaps back to the builder in the next round. Read the critics' verdicts, not the builders' files.
+A round is one gauntlet-builder run, then one fresh gauntlet-critic run. Before each critic run, pick A or B at random for ours. Tell the builder to save its output for the critic as .gauntlet/blind/<piece>/<letter>, with the bar part's file extension and in the same format. Copy the bar part to the other letter with cp, and in text files use sed to replace [NAMES] with a neutral word such as "the library". Do not open either file. Tell the critic only what kind of piece it is, such as "an API reference page", never its subject. Do each round's file steps, including the progress entry, in one Bash command. After the verdict, add an entry to .gauntlet/progress.md with the round, which letter was ours, the winner, and the gaps. Send all of the gaps back to the builder in the next round. Read the critics' verdicts, not the builders' files.
 
 When ours wins, swap the two files with mv, run one more fresh critic, and mark that entry "confirm". A piece is done when it wins both times. Stop a piece after [ROUNDS] rounds, or when the top gap is the same as in the last round, and record what is left.
 
@@ -87,7 +87,7 @@ Work on one piece at a time, and wait for each agent's reply before the next ste
 How to fill the brackets:
 
 - **[CAPTURE].** Visual work: run `npx playwright install chromium`, then take viewport screenshots of each named section at one desktop and one mobile size, no more than 1568 pixels on the long edge, with `npx playwright screenshot`. Writing and docs: Markdown or plain text of the named pieces, from the site's source repo if it has one, otherwise the page's visible text from a headless browser. Never raw HTML. Code: a checkout of the named repo, the benchmark command, and its baseline numbers.
-- **[NAMES].** The bar's product name and our project's name.
+- **[NAMES].** Brand and product names that would reveal either side, such as "React". Never API, function, or command names.
 - **[ROUNDS].** 3, unless the user asked for another number.
 - Add a cost ceiling only if the user named one. Add tool names only if the goal needs them, such as image generation or a deploy target.
 - Leave out architecture, file layout, and stack choice.

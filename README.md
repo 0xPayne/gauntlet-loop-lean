@@ -26,7 +26,7 @@ In Claude Code, in any project, run:
 ```
 
 1. Pick a bar from the 2 or 3 it offers, and pick a model preset.
-2. The skill sets up the project. It copies two agents into `.claude/agents/`. It copies the usage meter to `.claude/gauntlet-statusline.sh` and turns the meter on in `.claude/settings.local.json`.
+2. The skill sets up the project, and asks you to approve its writes to `.claude/`. It copies two agents into `.claude/agents/`. It copies the usage meter to `.claude/gauntlet-statusline.sh` and turns the meter on in `.claude/settings.local.json`.
 3. It prints a launch command, such as `claude --model opus --effort medium`, and a short prompt.
 4. Start a fresh session with that command and paste the prompt. The main agent of that session is the lead. It runs the builders and critics.
 
@@ -66,7 +66,7 @@ To update this copy, run `git pull` in the clone and copy the folder again.
 1. **The bar is captured once.** The lead saves screenshots, text, or a repo checkout straight to `.gauntlet/bar/`, without reading the pages itself. Nobody fetches the bar again.
 2. **The work splits into one piece for each bar part, at most 5.** Each bar part is what one piece competes with, such as one of your pages against one react.dev page. The list is saved to `.gauntlet/progress.md` so that a resumed run keeps it.
 3. **A builder builds each piece.** It runs as the `gauntlet-builder` agent. It edits prose against the [unslop](#credit) rules before it replies.
-4. **A fresh critic judges it blind.** The builder saves a copy of ours, and the lead copies the bar part, into one folder as A and B, in the same format and in random order. The lead never opens either file. The `gauntlet-critic` agent reads only that folder, picks one, and lists every gap. The lead writes down which letter was ours only after the verdict.
+4. **A fresh critic judges it blind.** The builder saves a copy of ours, and the lead copies the bar part, into one folder as A and B, in the same format and in random order. The lead never opens either file. The critic hears only what kind of piece it is, so it judges craft, not which subject fits. The `gauntlet-critic` agent reads only that folder, picks one, and lists every gap. The lead writes down which letter was ours only after the verdict.
 5. **All gaps go back in one round.** When ours wins, a second fresh critic checks with A and B swapped. A piece is done when it wins both times.
 6. **The loop stops on its own.** A piece stops when it wins, after 3 rounds, or when the top gap repeats. The whole run saves progress and stops when the meter reads 80% of the five-hour limit or 95% of the weekly limit.
 
@@ -93,6 +93,7 @@ We logged the status line's `rate_limits` field next to the token counts in Clau
 - **Pro counts tokens at roughly API prices, not raw tokens.** In one window, a Haiku run of 3.34 million tokens plus 0.47 million Opus tokens moved the meter by 2% of the five-hour limit. Counting raw tokens predicted about 10%.
 - **Cache reads count for little.** Only weights between 0.05 and 0.5 of the input price fit all three windows. A full five-hour limit came to about $30 of Opus usage at API prices.
 - **Every subagent pays its own startup cost.** No two subagents shared a cached prompt, whether they started together or 22 seconds apart. In one run, a general-purpose agent started with 17,390 tokens and an agent with only the Read tool with 2,648. The shipped critic, with four tools, started with 4,380 in a Haiku test run. That's why the fork ships its own agents with short tool lists.
+- **The lead costs the most.** In a 4-piece test run on Haiku, the lead used 83% of all tokens, mostly by re-reading its own context on each of 39 turns. That's why the lead does each round's file steps in one command, and why a bar part is never split into more pieces. With both changes, a one-piece rerun took 15 lead turns and 3 agents.
 - **A web-fetch agent that read one page as text used about 53,000 tokens.** A 1920×1080 screenshot is about 1,560 to 2,691 tokens ([vision docs](https://platform.claude.com/docs/en/build-with-claude/vision)). That's why the bar is captured to files once.
 
 ### What others have published
