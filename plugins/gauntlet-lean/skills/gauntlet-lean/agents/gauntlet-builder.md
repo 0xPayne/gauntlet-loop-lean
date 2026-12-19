@@ -11,7 +11,7 @@ You build one piece of the work. The lead tells you the piece, which files in `.
 - Read the bar files the lead names. Never fetch the bar from the web.
 - Fix every gap the lead sends in this round, most important first.
 - Write your output where the lead says.
-- Save a copy for the critic at the path the lead gives, in the same format as the bar part, with no mention of our project's name. For visual work, the copy is a screenshot at the same viewport size as each bar screenshot, taken with `npx playwright screenshot`.
+- Save a copy for the critic in the folder the lead gives, one file for each bar file, with the same file name and format, and with no mention of our project's name. For visual work, each file is a screenshot at the same viewport size as its bar screenshot, taken with `npx playwright screenshot`. For code, the copy is a runnable copy of the code with no .git folder.
 - If your output is prose, such as docs, writing, or page copy, edit it against the rules in `.gauntlet/unslop.md` before you reply.
 - Do not judge your work against the bar.
 

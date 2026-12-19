@@ -49,7 +49,7 @@ If the goal has a measurable half, such as load time, a benchmark, or a test pas
 Run each step from the project root.
 
 1. Run `mkdir -p .gauntlet/bar .claude/agents`.
-2. Copy `agents/gauntlet-builder.md` and `agents/gauntlet-critic.md` from this skill's folder into `.claude/agents/`. Overwrite earlier copies. Set the `model:` and `effort:` lines of each copy to the user's picks.
+2. Copy `agents/gauntlet-builder.md` and `agents/gauntlet-critic.md` from this skill's folder into `.claude/agents/`. Overwrite earlier copies. Set the `model:` and `effort:` lines of each copy to the user's picks. If the critic compares running code, set the critic copy's `tools:` line to `Read, Bash`.
 3. Copy `unslop.md` from this skill's folder to `.gauntlet/unslop.md`.
 4. Set up the usage meter.
    - If `command -v jq` finds nothing, skip the meter, tell the user, and leave the usage paragraph out of the prompt.
@@ -75,9 +75,9 @@ The bar is [BAR, naming the page or section that each piece competes with]. Capt
 
 Make exactly one piece for each bar part named above, at most 5, and never split a bar part further. Before round one, write each piece and its bar files to .gauntlet/progress.md. If that file already lists pieces, keep them and resume from the last entry.
 
-A round is one gauntlet-builder run, then one fresh gauntlet-critic run. Before each critic run, pick A or B at random for ours. Tell the builder where the finished files go, and to save a copy for the critic as .gauntlet/blind/<piece>/<letter>, with the bar part's file extension and in the same format. Copy the bar part to the other letter with cp, and in text files use sed to replace [NAMES] with a neutral word such as "the library". Do not open either file. Tell the critic only what kind of piece it is, such as "an API reference page", never its subject. Do each round's file steps, including the progress entry, in one Bash command. After the verdict, add an entry to .gauntlet/progress.md with the round, which letter was ours, the winner, and the gaps. Send all of the gaps back to the builder in the next round. Read the critics' verdicts, not the builders' files.
+A round is one gauntlet-builder run, then one fresh gauntlet-critic run. Before each builder run, run one Bash command that picks ours with `[ $((RANDOM % 2)) -eq 0 ] && ours=A || ours=B`, prints it, empties .gauntlet/blind/<piece>/, makes the folders A and B in it, copies the bar part's files into the other letter's folder with cp, leaving out any .git folder, and in text files uses sed to replace [NAMES] with a neutral word such as "the library". Do not open the copied files. Tell the builder where the finished files go, and to save a copy for the critic in .gauntlet/blind/<piece>/<ours>/, with the same file names and formats as the bar part's files. Tell the critic only what kind of piece it is, such as "an API reference page", never its subject, and give it the path of each file in both folders, or for code the two folder paths. After the verdict, in your next Bash command, add an entry to .gauntlet/progress.md with the round, which letter was ours, the winner, and the gaps. Never write which letter is ours before the verdict. Send all of the gaps back to the builder in the next round. Read the critics' verdicts, not the builders' files.
 
-When ours wins, swap the two files with mv, run one more fresh critic, and mark that entry "confirm". A piece is done when it wins both times. Stop a piece after [ROUNDS] rounds, or when the top gap is the same as in the last round, and record what is left.
+When ours wins, swap the folders with `mv A t && mv B A && mv t B`, run one more fresh critic, and mark that entry "confirm". A piece is done when it wins both times. Stop a piece after [ROUNDS] rounds, or when the top gap is the same as in the last round, and record what is left.
 
 Before each round, read .gauntlet/usage.json if it exists. Skip five_hour if five_hour.resets_at has passed, and skip seven_day if seven_day.resets_at has passed. If five_hour.used_percentage is 80 or more, or seven_day.used_percentage is 95 or more, update .gauntlet/progress.md and end the turn.
 
