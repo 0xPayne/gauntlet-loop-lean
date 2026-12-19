@@ -36,7 +36,7 @@ This fork keeps the loop and spends fewer tokens on it.
 - **A round cap.** A piece stops after 3 rounds by default, even if it has not won. It also stops early when the critic names the same biggest gap twice in a row. The lead writes down the gaps that remain.
 - **Prose rules.** The builder checks its writing against `unslop.md`, a list of AI writing habits to cut.
 - **A second check.** When your piece wins, another new critic judges again with A and B swapped. The piece is done only if it wins both times.
-- **A usage meter.** The run saves its progress and stops at 80% of the five-hour limit or 95% of the weekly limit. After the reset, you start it again and it continues.
+- **A usage meter.** The run saves its progress and stops at 80% of the five-hour limit or 95% of the weekly limit. After the reset, you start it again and it continues. The meter needs a Pro or Max plan. With API billing, it does nothing and the run never stops for usage.
 
 The measurements and sources behind most changes are in [Why each choice](docs/research.md).
 
