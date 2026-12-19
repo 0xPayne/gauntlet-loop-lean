@@ -16,7 +16,7 @@ The user gives a goal. You set up the project, then give back one launch command
    - **Models.** Offer the three presets in "Models and effort", with Balanced first and marked recommended. Custom picks go through the free-text answer.
 4. Install, as in "Install".
 5. Print the launch command, then the prompt as one block. After the block, write two lines:
-   - "Paste this into a fresh session started with the command above, in this folder. The agents load when a session starts."
+   - "Paste this into a fresh session started with the command above, in this folder."
    - "For an unattended run, add `--permission-mode auto` to the command. Otherwise, approve the builders' prompts as they come."
 
 ## The bar
@@ -46,7 +46,7 @@ If the goal has a measurable half, such as load time, a benchmark, or a test pas
 
 ## Install
 
-Run each step from the project root. Each step is safe to run again.
+Run each step from the project root.
 
 1. Run `mkdir -p .gauntlet/bar .claude/agents`.
 2. Copy `agents/gauntlet-builder.md` and `agents/gauntlet-critic.md` from this skill's folder into `.claude/agents/`. Overwrite earlier copies. Set the `model:` and `effort:` lines of each copy to the user's picks.
@@ -71,22 +71,23 @@ Fill the brackets. Keep the rest word for word, except the usage paragraph when 
 ```
 Build [GOAL].
 
-The bar is [BAR, naming the page or section that each part of the work competes with]. If .gauntlet/bar/ already has files, skip this step. Otherwise capture the bar once: [CAPTURE]. Capture with commands that write straight to .gauntlet/bar/, and do not read the captured pages yourself. After that, nobody fetches the bar again.
+The bar is [BAR, naming the page or section that each piece competes with]. Capture any bar files that are missing from .gauntlet/bar/: [CAPTURE]. Capture with commands that write straight to .gauntlet/bar/, and do not read the captured files yourself. After that, nobody fetches the bar again.
 
-Split the work into 3 to 5 pieces that can be judged on their own. Before round one, write each piece and the bar files it competes with to .gauntlet/progress.md. If that file already lists pieces, keep them and resume from the last verdict.
+Make exactly one piece for each bar part named above, at most 5, and never split a bar part further. Before round one, write each piece and its bar files to .gauntlet/progress.md. If that file already lists pieces, keep them and resume from the last entry.
 
-A round is one gauntlet-builder run, then one fresh gauntlet-critic run. For the critic, put our output and the matching bar part into .gauntlet/blind/<piece>/ in the same format, as A and B in random order, with names and branding removed where you can. Tell the critic only what kind of piece it is. Write which letter was ours to .gauntlet/progress.md only after the verdict, with the round, the winner, and the gaps. Send all of the gaps back to the builder in the next round. Read the critics' verdicts, not the builders' files.
+A round is one gauntlet-builder run, then one fresh gauntlet-critic run. Before each critic run, pick A or B at random for ours. Tell the builder to save its output for the critic as .gauntlet/blind/<piece>/<letter>, with the bar part's file extension and in the same format. Copy the bar part to the other letter with cp, and in text files use sed to replace [NAMES] with a neutral word such as "the library". Do not open either file. Tell the critic only what kind of piece it is, such as "an API reference page", never its subject. Do each round's file steps, including the progress entry, in one Bash command. After the verdict, add an entry to .gauntlet/progress.md with the round, which letter was ours, the winner, and the gaps. Send all of the gaps back to the builder in the next round. Read the critics' verdicts, not the builders' files.
 
-When ours wins, run one more fresh critic with A and B swapped. A piece is done when it wins both times. Stop a piece after [ROUNDS] rounds, or when the top gap is the same as in the last round, and record what is left.
+When ours wins, swap the two files with mv, run one more fresh critic, and mark that entry "confirm". A piece is done when it wins both times. Stop a piece after [ROUNDS] rounds, or when the top gap is the same as in the last round, and record what is left.
 
-Before each round, read .gauntlet/usage.json. Ignore the file if it is missing or if its resets_at time has passed. If five_hour.used_percentage is 80 or more, or seven_day.used_percentage is 95 or more, update .gauntlet/progress.md and end the turn.
+Before each round, read .gauntlet/usage.json if it exists. Skip five_hour if five_hour.resets_at has passed, and skip seven_day if seven_day.resets_at has passed. If five_hour.used_percentage is 80 or more, or seven_day.used_percentage is 95 or more, update .gauntlet/progress.md and end the turn.
 
-Run everything in this turn, one piece at a time. Do not use /loop, ultracode, or dynamic workflows.
+Work on one piece at a time, and wait for each agent's reply before the next step. Do not use /loop, ultracode, or dynamic workflows.
 ```
 
 How to fill the brackets:
 
-- **[CAPTURE].** Visual work: screenshots of the named pages at one desktop and one mobile viewport, no more than 1568 pixels on the long edge, taken with a headless browser such as `npx playwright screenshot`. Writing and docs: the text of the named pieces, saved with `curl` or a checkout. Code: a checkout of the named repo, the benchmark command, and its baseline numbers.
+- **[CAPTURE].** Visual work: run `npx playwright install chromium`, then take viewport screenshots of each named section at one desktop and one mobile size, no more than 1568 pixels on the long edge, with `npx playwright screenshot`. Writing and docs: Markdown or plain text of the named pieces, from the site's source repo if it has one, otherwise the page's visible text from a headless browser. Never raw HTML. Code: a checkout of the named repo, the benchmark command, and its baseline numbers.
+- **[NAMES].** Brand and product names that would reveal either side, such as "React". Never API, function, or command names.
 - **[ROUNDS].** 3, unless the user asked for another number.
 - Add a cost ceiling only if the user named one. Add tool names only if the goal needs them, such as image generation or a deploy target.
-- Leave out architecture, file layout, stack choice, and how to split the pieces.
+- Leave out architecture, file layout, and stack choice.
