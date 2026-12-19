@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="media/banner.png" alt="gauntlet lean: the gauntlet loop, sized for a Claude Pro plan" width="100%">
+</p>
+
 # Gauntlet Lean
 
 A gauntlet loop sized for a Claude Pro plan. It still holds your work to a real reference with a builder and a blind, harsh critic. It cuts the token costs that we measured or found published, and it stops before your five-hour limit does.
