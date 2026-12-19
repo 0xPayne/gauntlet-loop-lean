@@ -1,0 +1,11 @@
+{
+  "name": "gauntlet-lean",
+  "owner": { "name": "0xPayne" },
+  "plugins": [
+    {
+      "name": "gauntlet-lean",
+      "source": "./plugins/gauntlet-lean",
+      "description": "A token-lean gauntlet loop for Claude Pro."
+    }
+  ]
+}

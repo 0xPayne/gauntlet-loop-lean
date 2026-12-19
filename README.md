@@ -6,22 +6,27 @@ This is a fork of [Gauntlet Loop](https://github.com/robonuggets/gauntlet-loop) 
 
 ## Quick start
 
-Copy the skill into your project:
+Install it once for every project, as a Claude Code plugin:
 
 ```
-git clone https://github.com/0xPayne/gauntlet-loop-lean
-mkdir -p your-project/.claude/skills
-cp -r gauntlet-loop-lean/.claude/skills/gauntlet-lean your-project/.claude/skills/
+/plugin install gauntlet-lean --marketplace 0xPayne/gauntlet-loop-lean
 ```
 
-In Claude Code, in your project, run:
+On Claude Code versions before 2.1.275, run these two commands instead:
 
 ```
-/gauntlet-lean docs pages for my C library, as clear as react.dev
+/plugin marketplace add 0xPayne/gauntlet-loop-lean
+/plugin install gauntlet-lean@gauntlet-lean
+```
+
+In Claude Code, in any project, run:
+
+```
+/gauntlet-lean:gauntlet-lean docs pages for my C library, as clear as react.dev
 ```
 
 1. Pick a bar from the 2 or 3 it offers, and pick a model preset.
-2. The skill installs two agents into `.claude/agents/` and a usage meter into `.claude/settings.local.json`.
+2. The skill sets up the project. It copies two agents into `.claude/agents/`. It copies the usage meter to `.claude/gauntlet-statusline.sh` and turns the meter on in `.claude/settings.local.json`.
 3. It prints a launch command, such as `claude --model opus --effort medium`, and a short prompt.
 4. Start a fresh session with that command and paste the prompt. The main agent of that session is the lead. It runs the builders and critics.
 
@@ -30,9 +35,31 @@ If you hit your five-hour limit, wait for the reset. Then start the same command
 You need:
 - `jq` for the usage meter.
 - Node, for visual work. Screenshots use `npx playwright screenshot`.
-- For a run that doesn't stop at each permission prompt, add `--permission-mode auto` to the launch command.
 
-Add `.gauntlet/` to `.gitignore` if you don't want the working files in git.
+For a run that doesn't stop at each permission prompt, add `--permission-mode auto` to the launch command. Add `.gauntlet/` to `.gitignore` if you don't want the working files in git.
+
+### Update
+
+Each commit to this repo is a new version. To get the latest, run these commands, then restart Claude Code:
+
+```
+claude plugin marketplace update gauntlet-lean
+claude plugin update gauntlet-lean@gauntlet-lean
+```
+
+Then run the skill again in each project, so that the project gets the new agents and meter.
+
+### Install in one project only
+
+To skip the plugin, copy the skill folder into the project and run it as `/gauntlet-lean`:
+
+```
+git clone https://github.com/0xPayne/gauntlet-loop-lean
+mkdir -p your-project/.claude/skills
+cp -r gauntlet-loop-lean/plugins/gauntlet-lean/skills/gauntlet-lean your-project/.claude/skills/
+```
+
+To update this copy, run `git pull` in the clone and copy the folder again.
 
 ## How it works
 
@@ -51,7 +78,7 @@ You pick the model and effort for each role:
 | Lean | Opus, medium | Sonnet, medium | Opus, medium |
 | Quality | Opus, high | Opus, high | Opus, high |
 
-A custom pick can use any model at `low`, `medium`, `high`, or `xhigh` effort. The agent files set each role's model and effort in their frontmatter. We saw the model setting take effect, and the effort setting is documented, but we didn't observe it directly. Lean is untested. Sonnet costs half as much as Opus, but nobody has measured Sonnet builders in a gauntlet. Ultracode is always off.
+A custom pick can use any model at `low`, `medium`, `high`, or `xhigh` effort. The agent files set each role's model and effort in their frontmatter. We saw the model setting take effect. The effort setting is documented, but we didn't see it take effect. Lean is untested. Sonnet costs half as much as Opus, but nobody has measured Sonnet builders in a gauntlet. Ultracode is always off.
 
 Skip the loop for work the model already does well in one pass. Anthropic found that an evaluator pays off only on tasks beyond what the model does reliably on its own ([harness design](https://www.anthropic.com/engineering/harness-design-long-running-apps)).
 
@@ -82,7 +109,7 @@ We logged the status line's `rate_limits` field next to the token counts in Clau
 | A single agent with a strong prompt nearly matches the best multi-agent discussion. | [Rethinking multi-agent discussion](https://arxiv.org/abs/2402.18272) | One critic, not a panel. |
 | Fresh critic context matters: "the value is actually the uncorrelated context windows." | [Boris Cherny on AI & I](https://every.to/podcast/transcript-how-to-use-claude-code-like-the-people-who-built-it) | A fresh critic for every verdict. |
 
-The round cap is the one rule that breaks from the original. The original never stops until ours wins. This fork stops after 3 rounds and writes down what is left. Gains shrink after the first round, so we judge that a piece that still loses at round 3 more likely needs a smaller bar than more rounds.
+The round cap is the one rule that breaks from the original. The original never stops until ours wins. This fork stops after 3 rounds and writes down what is left. Gains shrink after the first round. So a piece that still loses at round 3 more likely needs a smaller bar than more rounds. That is our judgment, not a measured result.
 
 ## Credit
 
@@ -91,7 +118,7 @@ The round cap is the one rule that breaks from the original. The original never 
 - The prose rules in `unslop.md` are copied unchanged from the `unslop` skill in [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan.
 
 This fork changes the original skill in these ways:
-- It renames it to `gauntlet-lean`.
+- It renames it to `gauntlet-lean` and packages it as a plugin.
 - It adds the builder and critic agents, the usage meter, and the unslop rules.
 - It adds model and effort presets.
 - It adds the round cap, a bar captured once, and resume.

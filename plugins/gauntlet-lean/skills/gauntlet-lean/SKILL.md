@@ -53,9 +53,10 @@ Run each step from the project root. Each step is safe to run again.
 3. Copy `unslop.md` from this skill's folder to `.gauntlet/unslop.md`.
 4. Set up the usage meter.
    - If `command -v jq` finds nothing, skip the meter, tell the user, and leave the usage paragraph out of the prompt.
-   - If a `statusLine` command in `.claude/settings.local.json` already contains `statusline.sh`, the meter is set up. Skip this step.
-   - If no `statusLine` is set in `.claude/settings.local.json`, `.claude/settings.json`, or `~/.claude/settings.json`, add this to `.claude/settings.local.json` and keep its other keys: `"statusLine": {"type": "command", "command": "<absolute path of this skill's folder>/statusline.sh"}`.
-   - If another `statusLine` is set, set the command in `.claude/settings.local.json` to `<absolute path of this skill's folder>/statusline.sh '<their current command>'`. Write each `'` inside their command as `'\''`. Tell the user in one line.
+   - Copy `statusline.sh` from this skill's folder to `.claude/gauntlet-statusline.sh`, overwriting an earlier copy, and make it executable. In the steps below, `<meter>` is the absolute path of that copy.
+   - If a `statusLine` command in `.claude/settings.local.json` already contains `gauntlet-statusline.sh`, skip the rest of this step.
+   - If no `statusLine` is set in `.claude/settings.local.json`, `.claude/settings.json`, or `~/.claude/settings.json`, add `"statusLine": {"type": "command", "command": "<meter>"}` to `.claude/settings.local.json` and keep its other keys.
+   - If another `statusLine` is set, set the command in `.claude/settings.local.json` to `<meter> '<their current command>'`. Write each `'` inside their command as `'\''`. Tell the user in one line.
 
 ## Launch command
 
