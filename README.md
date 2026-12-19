@@ -1,105 +1,102 @@
-<p align="center">
-  <img src="assets/banner.png" alt="gauntlet loop" width="100%">
-</p>
+# Gauntlet Lean
 
-# Gauntlet Loop
+A gauntlet loop sized for a Claude Pro plan. It still holds your work to a real reference with a builder and a blind, harsh critic. It cuts the token costs that we measured or found published, and it stops before your five-hour limit does.
 
-A skill that turns any goal into one short, paste-ready prompt. That prompt makes your agent pick a real quality bar, split the work into small pieces, run a builder and a separate harsh critic on each one, compare blind against the bar, and keep looping until it wins.
-
-Most agent output stops at "good enough" because nothing is holding it to a standard. This gives it a standard it cannot argue with.
-
-> The gauntlet loop is [Matt Shumer's](https://github.com/mshumer) idea. He wrote the original prompt and named the technique while building [Claude of Duty](https://github.com/mshumer/Claude-of-Duty). This repo packages that pattern as a reusable skill.
+This is a fork of [Gauntlet Loop](https://github.com/robonuggets/gauntlet-loop) by Jay E at RoboNuggets, which packages [Matt Shumer's](https://github.com/mshumer) technique as a skill. Thank you to both. The technique and the skill are theirs. This fork changes where the tokens go.
 
 ## Quick start
 
-```
-git clone https://github.com/robonuggets/gauntlet-loop
-```
-
-Copy the skill folder into your project:
+Copy the skill into your project:
 
 ```
-cp -r gauntlet-loop/.claude/skills/gauntlet-loop your-project/.claude/skills/
+git clone https://github.com/0xPayne/gauntlet-loop-lean
+mkdir -p your-project/.claude/skills
+cp -r gauntlet-loop-lean/.claude/skills/gauntlet-lean your-project/.claude/skills/
 ```
 
-Then in your agent:
+In Claude Code, in your project, run:
 
 ```
-/gauntlet-loop build me a pricing page for my SaaS
+/gauntlet-lean docs pages for my C library, as clear as react.dev
 ```
 
-It offers you 2 or 3 quality bars to aim at, you pick one, and it hands back a single prompt you paste into a fresh session.
+1. Pick a bar from the 2 or 3 it offers, and pick a model preset.
+2. The skill installs two agents into `.claude/agents/` and a usage meter into `.claude/settings.local.json`.
+3. It prints a launch command, such as `claude --model opus --effort medium`, and a short prompt.
+4. Start a fresh session with that command and paste the prompt. The main agent of that session is the lead. It runs the builders and critics.
 
-## What's included
+If you hit your five-hour limit, wait for the reset. Then start the same command and paste the same prompt. The lead picks up from `.gauntlet/progress.md`.
 
-```
-.claude/skills/gauntlet-loop/
-└── SKILL.md      # the whole skill, one file
-README.md
-LICENSE           # CC BY 4.0
-```
+You need:
+- `jq` for the usage meter.
+- Node, for visual work. Screenshots use `npx playwright screenshot`.
+- For a run that doesn't stop at each permission prompt, add `--permission-mode auto` to the launch command.
+
+Add `.gauntlet/` to `.gitignore` if you don't want the working files in git.
 
 ## How it works
 
-1. **You give a goal.** Anything. A site, an essay, a CLI tool, a research brief.
-2. **It offers 2 or 3 bars.** Each one is a specific, real thing your agent can actually fetch and compare against. Not "award-winning design", but a named page, a named post, a named repo.
-3. **You pick one.** It writes one short prompt, around 150 words, and stops.
-4. **You paste it into a fresh session.** That agent splits the work, runs builder and critic pairs, and loops.
+1. **The bar is captured once.** The lead saves screenshots, text, or a repo checkout straight to `.gauntlet/bar/`, without reading the pages itself. Nobody fetches the bar again.
+2. **The work splits into 3 to 5 pieces.** Each piece is matched to the part of the bar it competes with, such as one of your pages against one react.dev page. The list is saved to `.gauntlet/progress.md` so that a resumed run keeps it.
+3. **A builder builds each piece.** It runs as the `gauntlet-builder` agent. It edits prose against the [unslop](#credit) rules before it replies.
+4. **A fresh critic judges it blind.** The lead puts ours and the bar part into one folder as A and B, in the same format and in random order. The `gauntlet-critic` agent reads only that folder, picks one, and lists every gap. The lead writes down which letter was ours only after the verdict.
+5. **All gaps go back in one round.** When ours wins, a second fresh critic checks with A and B swapped. A piece is done when it wins both times.
+6. **The loop stops on its own.** A piece stops when it wins, after 3 rounds, or when the top gap repeats. The whole run saves progress and stops when the meter reads 80% of the five-hour limit or 95% of the weekly limit.
 
-The critic is the part that matters. It is a separate agent with fresh context, it opens the actual output, it puts your work next to the bar with the labels stripped, and it says which one is better. Not a score out of 10, which drifts upward every round. A pick.
+You pick the model and effort for each role:
 
-The loop exits when your work wins the blind comparison, or when you stop the run. Never after a fixed number of rounds.
+| Preset | Lead | Builder | Critic |
+|---|---|---|---|
+| Balanced (default) | Opus, medium | Opus, medium | Opus, medium |
+| Lean | Opus, medium | Sonnet, medium | Opus, medium |
+| Quality | Opus, high | Opus, high | Opus, high |
 
-## Why a bar and not a rubric
+A custom pick can use any model at `low`, `medium`, `high`, or `xhigh` effort. The agent files set each role's model and effort in their frontmatter. We saw the model setting take effect, and the effort setting is documented, but we didn't observe it directly. Lean is untested. Sonnet costs half as much as Opus, but nobody has measured Sonnet builders in a gauntlet. Ultracode is always off.
 
-A rubric asks the agent to grade itself against words it wrote. A bar makes it compare against something that already exists and is undeniably good.
+Skip the loop for work the model already does well in one pass. Anthropic found that an evaluator pays off only on tasks beyond what the model does reliably on its own ([harness design](https://www.anthropic.com/engineering/harness-design-long-running-apps)).
 
-The skill will not accept a vague bar. It checks three things before it writes anything:
+## Why this fork exists
 
-- **Named.** A specific thing, not a category.
-- **Fetchable.** The critic can screenshot it, read it, run it, or open it. If the agent cannot get the reference, it hallucinates the comparison and approves everything.
-- **Comparable.** Both can sit side by side and a judge can pick one.
+The original runs every agent at `xhigh` effort through ultracode, on many small pieces, with no exit except winning. In our use on Pro, a docs task for a small C library hit the five-hour limit several times. Most rules above come from the findings below. The 80% and 95% stop points, the 3-round cap, and the 3 to 5 pieces are our own choices.
 
-## Examples
+### What we measured on a Pro account
 
-```
-/gauntlet-loop a landing page for my running brand, dark and green, has to feel alive
-```
-Bar becomes a specific brand's live campaign page, screenshotted at desktop and mobile.
+We logged the status line's `rate_limits` field next to the token counts in Claude Code's transcripts, across three test windows. The data comes from one account, and the meter only shows whole percentages, so treat the numbers as rough.
 
-```
-/gauntlet-loop a 2000 word explainer on vector databases for non-engineers
-```
-Bar becomes a named writer's actual published posts, judged on which one a non-engineer understands faster.
+- **Pro counts tokens at roughly API prices, not raw tokens.** In one window, a Haiku run of 3.34 million tokens plus 0.47 million Opus tokens moved the meter by 2% of the five-hour limit. Counting raw tokens predicted about 10%.
+- **Cache reads count for little.** Only weights between 0.05 and 0.5 of the input price fit all three windows. A full five-hour limit came to about $30 of Opus usage at API prices.
+- **Every subagent pays its own startup cost.** No two subagents shared a cached prompt, whether they started together or 22 seconds apart. In one run, a general-purpose agent started with 17,390 tokens and an agent with only the Read tool with 2,648. The shipped critic, with four tools, started with 4,380. That's why the fork ships its own agents with short tool lists.
+- **A web page read as text cost about 53,000 tokens.** A 1920×1080 screenshot is about 1,560 to 2,691 tokens ([vision docs](https://platform.claude.com/docs/en/build-with-claude/vision)). That's why the bar is captured to files once.
 
-```
-/gauntlet-loop a CLI that formats JSON logs
-```
-Bar becomes a named tool's implementation plus its benchmark, so taste and a number both have to win.
+### What others have published
 
-## Works with any agent
+| Finding | Source | What the fork does |
+|---|---|---|
+| Multi-agent systems use about 15 times the tokens of chat. Token use explained 80% of performance differences on a research benchmark. | [Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system) | Fewer, larger pieces. Tokens go to the work, not to agent startup. |
+| In coding agents, input is 98.9% of all tokens, and it grows about quadratically with the number of model calls. | [arXiv 2604.22750](https://arxiv.org/html/2604.22750) | One piece at a time, and short replies from every agent. |
+| Each `/loop` run sends the full context again. | [Claude Code docs](https://code.claude.com/docs/en/scheduled-tasks) | The loop runs inside one turn, with no `/loop`. |
+| Self-Refine gains shrink fast: code optimization went 22.0, 27.0, 27.9, 28.8 across rounds. Anthropic's build rounds cost $71, $37, then $6. | [Self-Refine](https://arxiv.org/abs/2303.17651), [Anthropic](https://www.anthropic.com/engineering/harness-design-long-running-apps) | A cap of 3 rounds, and every gap fixed in each round. |
+| Self-critique with no outside signal can make results worse: GPT-4 went from 95.5 to 89.0 on GSM8K. | [Huang et al.](https://arxiv.org/abs/2310.01798) | The critic always compares against the real bar. |
+| Opus 5.5 scores 45 at medium effort with 53k output tokens per task, and 54 at `xhigh` with 125k. | [Artificial Analysis](https://artificialanalysis.ai/models/comparisons/claude-opus-5-5-low-vs-claude-opus-5-5-medium) | Medium by default. Ultracode, which forces `xhigh`, is off. |
+| Weak judges are easy to fool: GPT-3.5 and Claude v1 fell for a trick 91% of the time, against 8.7% for GPT-4. Judges also favor the first answer they read. | [MT-Bench](https://arxiv.org/abs/2306.05685) | A strong critic in every preset, and a second critic with A and B swapped to confirm a win. |
+| A single agent with a strong prompt nearly matches the best multi-agent discussion. | [Rethinking multi-agent discussion](https://arxiv.org/abs/2402.18272) | One critic, not a panel. |
+| Fresh critic context matters: "the value is actually the uncorrelated context windows." | [Boris Cherny on AI & I](https://every.to/podcast/transcript-how-to-use-claude-code-like-the-people-who-built-it) | A fresh critic for every verdict. |
 
-`/loop` and `ultracode` are Claude Code features. `/loop` reruns a prompt until you stop it, and `ultracode` opts a turn into multi-agent orchestration.
-
-For any other agent, the skill swaps those two lines for plain instructions: keep looping until the critic picks ours, and run the builders and critics as parallel subagents. The structure is identical.
-
-## What breaks it
-
-- A vague bar. The critic invents a comparison and approves everything. By far the most common failure.
-- The builder judging its own work. The critic needs fresh context and no knowledge of how hard the builder tried.
-- A soft critic. Give it a binary job, not a score.
-- A fixed round count. The exit is winning, or you calling it.
+The round cap is the one rule that breaks from the original. The original never stops until ours wins. This fork stops after 3 rounds and writes down what is left. Gains shrink after the first round, so we judge that a piece that still loses at round 3 more likely needs a smaller bar than more rounds.
 
 ## Credit
 
-The gauntlet loop technique is **[Matt Shumer's](https://github.com/mshumer)**. He built [Claude of Duty](https://github.com/mshumer/Claude-of-Duty), wrote the [original prompt](https://github.com/mshumer/Claude-of-Duty/blob/main/prompt.md), and named the loop. Every idea underneath this skill - the harsh critic, the blind comparison, the refusal to stop until the work wins - comes from that prompt.
+- The gauntlet loop technique is [Matt Shumer's](https://github.com/mshumer). He wrote the [original prompt](https://github.com/mshumer/Claude-of-Duty/blob/main/prompt.md) for [Claude of Duty](https://github.com/mshumer/Claude-of-Duty).
+- The skill this fork builds on is by Jay E at [RoboNuggets](https://robonuggets.com).
+- The prose rules in `unslop.md` are copied unchanged from the `unslop` skill in [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan.
 
-This repo is not the technique. It is a skill that writes a gauntlet loop prompt for you, for any goal, so you do not have to hand-write one each time.
-
-Related reading: [Anthropic on building effective agents](https://www.anthropic.com/engineering/building-effective-agents), which covers the evaluator pattern the loop is built on.
+This fork changes the original skill in these ways:
+- It renames it to `gauntlet-lean`.
+- It adds the builder and critic agents, the usage meter, and the unslop rules.
+- It adds model and effort presets.
+- It adds the round cap, a bar captured once, and resume.
+- It removes ultracode, `/loop`, and the banner.
 
 ## License
 
-CC BY 4.0. Free to use with attribution.
-
-Skill by Jay E at [RoboNuggets](https://robonuggets.com). Technique by Matt Shumer.
+CC BY 4.0, the same as the original. Free to use with attribution. `unslop.md` stays under the MIT License, and its notice is at the end of that file.
