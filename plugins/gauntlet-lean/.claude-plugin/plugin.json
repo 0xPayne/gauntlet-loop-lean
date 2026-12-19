@@ -1,0 +1,9 @@
+{
+  "name": "gauntlet-lean",
+  "description": "A token-lean gauntlet loop for Claude Pro: a real bar captured once, a builder and a blind critic per piece, per-role model and effort, a round cap, a usage meter, and resume.",
+  "author": { "name": "0xPayne" },
+  "homepage": "https://github.com/0xPayne/gauntlet-loop-lean",
+  "repository": "https://github.com/0xPayne/gauntlet-loop-lean",
+  "license": "CC-BY-4.0",
+  "keywords": ["gauntlet-loop", "critic", "claude-pro", "usage-limits"]
+}
