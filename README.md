@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="media/banner.png" alt="gauntlet lean: the gauntlet loop, sized for a Claude Pro plan" width="100%">
+  <img src="media/banner.png" alt="gauntlet lean, next to a verdict from its critic" width="100%">
 </p>
 
 # Gauntlet Lean
