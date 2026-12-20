@@ -10,7 +10,7 @@ The user gives a goal. You set up the project, then give back one launch command
 ## Flow
 
 1. Read the goal. Note what the critic will compare: screenshots (visual work), text (writing and docs), or running code plus a benchmark (code).
-2. If the goal is something the model already does well in one pass, such as a small edit or a short answer, say in one line that a gauntlet costs more than it adds, and ask whether to go ahead.
+2. If the goal is something the model already does well in one pass, such as a small edit, a short answer, or a single short doc page, say in one line that a gauntlet costs more than it adds, and ask whether to go ahead. The loop only helps when the bar is better than a first draft.
 3. Ask one question round with two questions. Use the question tool if you have one. Otherwise ask in plain text and stop until the user answers.
    - **Bar.** If the user named one, confirm it. If not, offer 2 or 3 candidate bars, one line each. Each must pass the tests in "The bar".
    - **Models.** Offer the three presets in "Models and effort", with Balanced first and marked recommended. Custom picks go through the free-text answer.
