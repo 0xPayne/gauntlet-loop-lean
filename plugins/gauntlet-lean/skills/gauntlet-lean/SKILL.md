@@ -10,7 +10,7 @@ The user gives a goal. You set up the project, then give back one launch command
 ## Flow
 
 1. Read the goal. Note what the critic will compare: screenshots (visual work), text (writing and docs), or running code plus a benchmark (code).
-2. If the goal is something the model already does well in one pass, such as a small edit, a short answer, or a single short doc page, say in one line that a gauntlet costs more than it adds, and ask whether to go ahead. The loop only helps when the bar is better than a first draft.
+2. If the goal is something the model already does well in one pass, such as a small edit, a short answer, or a single short doc page, say in one line that a gauntlet costs about 3 times a single ask here, for a somewhat better result, and ask whether to go ahead. The loop only runs a second round when the bar beats a first draft.
 3. Ask one question round with three questions. Use the question tool if you have one. Otherwise ask in plain text and stop until the user answers.
    - **Bar.** If the user named one, confirm it. If not, offer 2 or 3 candidate bars, one line each. Each must pass the tests in "The bar".
    - **Models.** Offer the three presets in "Models and effort", with Balanced first and marked recommended. Custom picks go through the free-text answer.
@@ -39,7 +39,7 @@ If the goal has a measurable half, such as load time, a benchmark, or a test pas
 | Lean | opus, medium | sonnet, medium | opus, medium |
 | Quality | opus, high | opus, high | opus, high |
 
-- Describe Lean as tested on one small docs page only.
+- Describe Lean as tested on docs pages only, where Balanced did a little better.
 - Custom models are `opus`, `sonnet`, `haiku`, and `fable`. Custom effort levels are `low`, `medium`, `high`, and `xhigh`. Never offer `max`.
 - If a custom pick puts `haiku` on the critic, warn in one line that small judges are easy to fool, then accept the pick.
 - If a custom pick uses `xhigh`, warn in one line that it uses about 2.4 times the output tokens of `medium`, then accept the pick.

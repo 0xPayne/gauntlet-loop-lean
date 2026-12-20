@@ -15,8 +15,8 @@ A lead agent splits your project into pieces. Each piece goes through rounds. In
 
 1. A builder agent makes or fixes the piece.
 2. A new critic agent, with no memory of earlier rounds, gets your piece and the bar as A and B. It doesn't know which is which.
-3. The critic picks the better one and names the biggest gap.
-4. The builder fixes that gap in the next round.
+3. The critic picks the better one and lists the gaps between them.
+4. The builder fixes those gaps in the next round.
 
 The rounds repeat until your piece wins.
 
@@ -68,7 +68,7 @@ When the run stops near a usage limit, wait for the reset. Then run the same com
 | Preset | Lead | Builder | Critic |
 |---|---|---|---|
 | Balanced (recommended) | Opus, medium | Opus, medium | Opus, medium |
-| Lean (tested once) | Opus, medium | Sonnet, medium | Opus, medium |
+| Lean (tested on docs) | Opus, medium | Sonnet, medium | Opus, medium |
 | Quality | Opus, high | Opus, high | Opus, high |
 
 You can also pick `opus`, `sonnet`, or `haiku` at `low`, `medium`, `high`, or `xhigh` effort. If your plan includes `fable`, you can pick it too.
@@ -77,7 +77,7 @@ You can also pick `opus`, `sonnet`, or `haiku` at `low`, `medium`, `high`, or `x
 
 - To skip permission prompts, add `--permission-mode auto` to the launch command.
 - To keep the working files out of git, add `.gauntlet/` to `.gitignore`.
-- Pick a bar that a first draft won't beat. See [Does it work?](#does-it-work).
+- Pick a bar that a first draft won't beat. The loop only runs a second round when round 1 loses. See [Does it work?](#does-it-work).
 
 ### Update
 
@@ -102,13 +102,23 @@ cp -r gauntlet-loop-lean/plugins/gauntlet-lean/skills/gauntlet-lean your-project
 
 ## Does it work?
 
-I tested it on a small C library ([full report](docs/test-run-2026-12-19.md)).
+Yes, for the job it's built for, which is beating a strong bar on a Pro plan. I tested it on a small C library and judged the results myself. The [full report](docs/test-run-2026-12-19.md) has every run, cost, and verdict.
 
-- **Against a strong bar, it helped.** For a landing page hero against bun.sh's, round 1 lost. The builder fixed the critic's five gaps, and the page won round 2 and the swapped check. A blind critic preferred it to a single Opus ask, at about 2.5 times the cost (around $2.30 at API prices).
-- **Against a bar a first draft already beats, the loop never iterates.** For one or two reference pages, every run won round 1. The critic preferred a single ask, but a blind human ranking put the single ask last and the gauntlet pages above it, for about 3 times the cost.
-- **A human agreed on the visual piece.** They called the gauntlet hero "much better. Less AI looking." They weren't blind to which page was which.
-- **The parts work.** The usage stop, resume, two pieces, the blind A/B pick, and per-agent effort all worked on Opus without help. Lean matched Balanced on docs.
-- **Not yet tested:** code pieces, and the 3-round cap, because no piece needed a third round.
+| Task | Gauntlet | Single Opus ask | Verdict |
+|---|---|---|---|
+| Landing page hero, bar: bun.sh's hero | Lost round 1, then won round 2 and the swapped check. $2.27 | Lost to bun.sh. $0.91 | The critic preferred the gauntlet page in both orders. So did I: "much better, less AI looking". I knew which page was which. |
+| One API reference page, bar: curl's `curl_slist_append` page | Won round 1 and the swapped check. $0.68 to $0.91 | Beat the curl page. $0.27 | I ranked all three gauntlet pages above the single ask, blind. The critic preferred the single ask. |
+
+Costs are at API prices and exclude setup. What the tests showed:
+
+- **It beats a bar that a first draft can't.** On the landing page, the single ask lost to bun.sh. The gauntlet lost round 1 on five named gaps, fixed them, and then beat bun.sh and the single ask.
+- **It makes better pages even when it doesn't iterate.** On docs, every run won round 1. The pages were still better than a single ask, at about 3 times the cost. I think the captured bar and the builder's focused brief made the difference.
+- **It fits a Pro plan.** A full Balanced docs run moved the five-hour meter by 2 points. The original skill hit the five-hour limit several times on a similar task. I estimate the landing page run at 6 to 10% of the five-hour window.
+- **It stops and resumes cleanly.** With the stop threshold set just above the current reading, the lead saved its progress and ended before round 1. Started again, it finished both pieces in order.
+- **The critic's taste can differ from yours.** On docs, it preferred the page I ranked last, which was long and padded. Rewording the critic didn't fix that, and a Sonnet critic agreed with me on only one of three pairs. So the skill now shows you each piece's first verdict, and you keep, cut, or add gaps before round 2. In a test run, the lead paused, took my answer, and finished the piece.
+- **Balanced beat Lean.** I ranked the Balanced docs page first and the two Lean pages second. Lean saved about 8%, because the lead is most of the cost.
+
+Not tested yet: code pieces, and the 3-round cap, because no piece needed a third round.
 
 ## Credit
 
