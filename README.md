@@ -76,6 +76,7 @@ You can also pick `opus`, `sonnet`, or `haiku` at `low`, `medium`, `high`, or `x
 
 - To skip permission prompts, add `--permission-mode auto` to the launch command.
 - To keep the working files out of git, add `.gauntlet/` to `.gitignore`.
+- Pick a bar that a first draft won't beat. In my [test run](docs/test-run-2026-12-19.md), one reference page beat its bar in round 1 every time, and a single ask did as well for a third of the cost.
 
 ### Update
 
