@@ -76,7 +76,7 @@ You can also pick `opus`, `sonnet`, or `haiku` at `low`, `medium`, `high`, or `x
 
 - To skip permission prompts, add `--permission-mode auto` to the launch command.
 - To keep the working files out of git, add `.gauntlet/` to `.gitignore`.
-- Pick a bar that a first draft won't beat. In my [test run](docs/test-run-2026-12-19.md), one reference page beat its bar in round 1 every time, and a single ask did as well for a third of the cost.
+- Pick a bar that a first draft won't beat. See [Does it work?](#does-it-work).
 
 ### Update
 
@@ -98,6 +98,15 @@ git clone https://github.com/0xPayne/gauntlet-loop-lean
 mkdir -p your-project/.claude/skills
 cp -r gauntlet-loop-lean/plugins/gauntlet-lean/skills/gauntlet-lean your-project/.claude/skills/
 ```
+
+## Does it work?
+
+I tested it on a small C library ([full report](docs/test-run-2026-12-19.md)).
+
+- **Against a strong bar, it helped.** For a landing page hero against bun.sh's, round 1 lost. The builder fixed the critic's five gaps, and the page won round 2 and the swapped check. A blind critic preferred it to a single Opus ask, at about 2.5 times the cost (around $2.30 at API prices).
+- **Against a bar a first draft already beats, it doesn't.** For one or two reference pages, every run won round 1, and a single ask did as well for a third of the cost.
+- **The parts work.** The usage stop, resume, two pieces, the blind A/B pick, and per-agent effort all worked on Opus without help. Lean matched Balanced on docs.
+- **Not yet tested:** code pieces, and the 3-round cap, because no piece needed a third round.
 
 ## Credit
 
