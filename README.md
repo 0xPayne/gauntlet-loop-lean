@@ -104,7 +104,8 @@ cp -r gauntlet-loop-lean/plugins/gauntlet-lean/skills/gauntlet-lean your-project
 I tested it on a small C library ([full report](docs/test-run-2026-12-19.md)).
 
 - **Against a strong bar, it helped.** For a landing page hero against bun.sh's, round 1 lost. The builder fixed the critic's five gaps, and the page won round 2 and the swapped check. A blind critic preferred it to a single Opus ask, at about 2.5 times the cost (around $2.30 at API prices).
-- **Against a bar a first draft already beats, it doesn't.** For one or two reference pages, every run won round 1, and a single ask did as well for a third of the cost.
+- **Against a bar a first draft already beats, the loop never iterates.** For one or two reference pages, every run won round 1. The critic preferred a single ask, but a blind human ranking put the single ask last and the gauntlet pages above it, for about 3 times the cost.
+- **A human agreed on the visual piece.** They called the gauntlet hero "much better. Less AI looking." They weren't blind to which page was which.
 - **The parts work.** The usage stop, resume, two pieces, the blind A/B pick, and per-agent effort all worked on Opus without help. Lean matched Balanced on docs.
 - **Not yet tested:** code pieces, and the 3-round cap, because no piece needed a third round.
 
