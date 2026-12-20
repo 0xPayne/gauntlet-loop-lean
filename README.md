@@ -43,7 +43,7 @@ The measurements and sources behind most changes are in [Why each choice](docs/r
 
 ## Quick start
 
-You need Claude Code. The usage meter needs `jq`, and visual work needs Node.
+You need Claude Code. On Windows, you also need [Git for Windows](https://gitforwindows.org), because the lead runs its commands in Git Bash. Visual work needs Node.
 
 1. Install the plugin. In a terminal, run:
 
@@ -125,6 +125,7 @@ The original split one page into five sections and ran 10 Opus agents at high ef
 
 - **It beats a bar that a first draft can't.** On the landing page, the single ask lost to bun.sh. The gauntlet lost round 1 on five named gaps, fixed them, and then beat both bun.sh and the single ask.
 - **It makes better pages even in one round.** On docs, every run won round 1, and its pages still beat the single ask, for about 3 times the cost.
+- **It works on code.** With curl's `lib/slist.c` as the bar for strlist's implementation, the builder added an overflow check and a C99 string copy. The file won round 1 and the swapped check, for $1.25 and 2 points of the five-hour window. Its tests pass, and it runs clean under AddressSanitizer.
 - **It stops and resumes cleanly.** When the meter passed the stop threshold, the lead saved its progress and ended its turn. Started again, it finished both of its pieces in order.
 - **The critic's taste can differ from yours.** On docs, the critic preferred the single-ask page that I ranked last. That's why the lead asks you about each piece's first verdict.
 - **Balanced beat Lean.** I ranked the Balanced page first and the two Lean pages second. Lean cost about 5% less, because the lead is most of the cost.
