@@ -43,7 +43,7 @@ The measurements and sources behind most changes are in [Why each choice](docs/r
 
 ## Quick start
 
-You need Claude Code. The usage meter needs `jq`, and visual work needs Node.
+You need Claude Code. On Windows, you also need [Git for Windows](https://gitforwindows.org), because the lead runs its commands in Git Bash. Visual work needs Node.
 
 1. Install the plugin. In a terminal, run:
 

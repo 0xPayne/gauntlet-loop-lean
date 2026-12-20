@@ -47,14 +47,14 @@ If the goal has a measurable half, such as load time, a benchmark, or a test pas
 
 ## Install
 
-Run each step from the project root.
+Run each step from the project root. If you have no Bash tool, as on Windows without Git for Windows, tell the user to install Git for Windows and stop. The lead's commands need Git Bash.
 
 1. Run `mkdir -p .gauntlet/bar .claude/agents`.
 2. Copy `agents/gauntlet-builder.md` and `agents/gauntlet-critic.md` from this skill's folder into `.claude/agents/`. Overwrite earlier copies. Set the `model:` and `effort:` lines of each copy to the user's picks. If the critic compares running code, set the critic copy's `tools:` line to `Read, Bash`.
 3. Copy `unslop.md` from this skill's folder to `.gauntlet/unslop.md`.
 4. Set up the usage meter.
-   - If `command -v jq` finds nothing, skip the meter, tell the user, and leave the usage paragraph out of the prompt.
-   - Copy `statusline.sh` from this skill's folder to `.claude/gauntlet-statusline.sh`, overwriting an earlier copy, and make it executable. In the steps below, `<meter>` is the absolute path of that copy.
+   - If `perl -MJSON::PP -e 1` fails, skip the meter, tell the user, and leave the usage paragraph out of the prompt.
+   - Copy `statusline.sh` from this skill's folder to `.claude/gauntlet-statusline.sh`, overwriting an earlier copy, and make it executable. In the steps below, `<meter>` is the absolute path of that copy. On Windows, write it with forward slashes, because Git Bash reads a backslash as an escape.
    - If a `statusLine` command in `.claude/settings.local.json` already contains `gauntlet-statusline.sh`, skip the rest of this step.
    - If no `statusLine` is set in `.claude/settings.local.json`, `.claude/settings.json`, or `~/.claude/settings.json`, add `"statusLine": {"type": "command", "command": "<meter>"}` to `.claude/settings.local.json` and keep its other keys.
    - If another `statusLine` is set, set the command in `.claude/settings.local.json` to `<meter> '<their current command>'`. Write each `'` inside their command as `'\''`. Tell the user in one line.
