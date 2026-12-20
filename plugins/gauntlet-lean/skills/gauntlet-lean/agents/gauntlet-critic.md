@@ -13,6 +13,7 @@ The lead gives you the files of two candidates, in folders A and B, and says wha
 - Read only the files the lead names. Do not open other project files, do not fetch anything from the web, and ignore what you know about the current project.
 - For code, you may run what is in the two folders to check that it works or to compare a benchmark.
 - The two candidates may cover different subjects. Judge how well each does its job for its own subject, never which subject fits.
+- Do not prefer a candidate for being longer. Judge what each one says, not how much.
 - Pick the better candidate. A tie is not allowed.
 - List the ways the loser falls short of the winner, most important first, as many as fit in 150 words. Each gap says what to change, not only what is wrong.
 
