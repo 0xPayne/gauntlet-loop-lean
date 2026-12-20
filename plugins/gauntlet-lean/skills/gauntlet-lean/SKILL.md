@@ -38,7 +38,7 @@ If the goal has a measurable half, such as load time, a benchmark, or a test pas
 | Lean | opus, medium | sonnet, medium | opus, medium |
 | Quality | opus, high | opus, high | opus, high |
 
-- Describe Lean as untested.
+- Describe Lean as tested on one small docs page only.
 - Custom models are `opus`, `sonnet`, `haiku`, and `fable`. Custom effort levels are `low`, `medium`, `high`, and `xhigh`. Never offer `max`.
 - If a custom pick puts `haiku` on the critic, warn in one line that small judges are easy to fool, then accept the pick.
 - If a custom pick uses `xhigh`, warn in one line that it uses about 2.4 times the output tokens of `medium`, then accept the pick.
@@ -75,7 +75,7 @@ The bar is [BAR, naming the page or section that each piece competes with]. Capt
 
 Make exactly one piece for each bar part named above, at most 5, and never split a bar part further. Before round one, write each piece and its bar files to .gauntlet/progress.md. If that file already lists pieces, keep them and resume from the last entry.
 
-A round is one gauntlet-builder run, then one fresh gauntlet-critic run. Before each builder run, run one Bash command that picks ours with `[ $((RANDOM % 2)) -eq 0 ] && ours=A || ours=B`, prints it, empties .gauntlet/blind/<piece>/, makes the folders A and B in it, copies the bar part's files into the other letter's folder with cp, leaving out any .git folder, and in text files other than code uses sed to replace [NAMES] with a neutral word such as "the library". Do not open the copied files. Tell the builder where the finished files go, and to save a copy for the critic in .gauntlet/blind/<piece>/<ours>/, with the same file names and formats as the bar part's files. Tell the critic only what kind of piece it is, such as "an API reference page", never its subject, and give it the path of each file in both folders, or for code the two folder paths. After the verdict, in your next Bash command, add an entry to .gauntlet/progress.md with the round, which letter was ours, the winner, and the gaps. Never write which letter is ours before the verdict. Send all of the gaps back to the builder in the next round. Read the critics' verdicts, not the builders' files.
+A round is one gauntlet-builder run, then one fresh gauntlet-critic run. Before each builder run, run one Bash command that picks ours with `[ $((RANDOM % 2)) -eq 0 ] && ours=A || ours=B`, prints it, empties .gauntlet/blind/<piece>/, makes the folders A and B in it, copies the bar part's files into the other letter's folder with cp, leaving out any .git folder, and in text files other than code runs `perl -pi -e '$c = !$c if /^\s*(```|~~~)/; s/\b(?:[NAMES])\b(?![\/._-]\w)/the library/g unless $c'` on them, which leaves code blocks, paths, and identifiers alone. Do not open the copied files. Tell the builder where the finished files go, and to save a copy for the critic in .gauntlet/blind/<piece>/<ours>/, with the same file names and formats as the bar part's files. Send each critic only this message, with no criteria or other words added: "[KIND]. Candidate A: <the path of each file in A>. Candidate B: <the path of each file in B>." For code, give the two folder paths. After the verdict, in your next Bash command, add an entry to .gauntlet/progress.md with the round, which letter was ours, the winner, and the gaps. Never write which letter is ours before the verdict. Send all of the gaps back to the builder in the next round. Read the critics' verdicts, not the builders' files.
 
 When ours wins, swap the folders with `(cd .gauntlet/blind/<piece> && mv A t && mv B A && mv t B)`, run one more fresh critic, and mark that entry "confirm". A piece is done when it wins both times. If the confirm critic picks the bar, send its gaps to the builder in the next round. A confirm run does not count as a round. Stop a piece after [ROUNDS] rounds, or when the top gap is the same as in the last round, and record what is left.
 
@@ -86,8 +86,9 @@ Work on one piece at a time, and wait for each agent's reply before the next ste
 
 How to fill the brackets:
 
-- **[CAPTURE].** Visual work: run `npx playwright install chromium`, then take viewport screenshots of each named section at one desktop and one mobile size, no more than 1568 pixels on the long edge, with `npx playwright screenshot`. Writing and docs: Markdown or plain text of the named pieces, from the site's source repo if it has one, otherwise the page's visible text from a headless browser. Never raw HTML. Code: a checkout of the named repo, the benchmark command, and its baseline numbers.
-- **[NAMES].** Brand and product names that would reveal either side, such as "React". Never API, function, or command names.
+- **[CAPTURE].** Visual work: run `npx playwright install chromium`, then take viewport screenshots of each named section at one desktop and one mobile size, no more than 1568 pixels on the long edge, with `npx playwright screenshot`. Writing and docs: Markdown or plain text of the named pieces, from the site's source repo if it has one, otherwise the page's visible text from a headless browser. If the source file is a template, with front matter or placeholders that the site fills in when it builds the page (such as `%PROTOCOLS%`), capture the visible text of the built page or its man page instead, so the bar is what a reader sees. Never raw HTML. Code: a checkout of the named repo, the benchmark command, and its baseline numbers.
+- **[NAMES].** Brand and product names that would reveal either side, joined with `|`, such as `libcurl|cURL|curl`. Never API, function, or command names.
+- **[KIND].** What kind of piece it is, never its subject, such as "An API reference page".
 - **[ROUNDS].** 3, unless the user asked for another number.
 - Add a cost ceiling only if the user named one. Add tool names only if the goal needs them, such as image generation or a deploy target.
 - Leave out architecture, file layout, and stack choice.

@@ -67,7 +67,7 @@ When the run stops near a usage limit, wait for the reset. Then run the same com
 | Preset | Lead | Builder | Critic |
 |---|---|---|---|
 | Balanced (recommended) | Opus, medium | Opus, medium | Opus, medium |
-| Lean (untested) | Opus, medium | Sonnet, medium | Opus, medium |
+| Lean (tested once) | Opus, medium | Sonnet, medium | Opus, medium |
 | Quality | Opus, high | Opus, high | Opus, high |
 
 You can also pick `opus`, `sonnet`, or `haiku` at `low`, `medium`, `high`, or `xhigh` effort. If your plan includes `fable`, you can pick it too.
