@@ -43,13 +43,16 @@ The measurements and sources behind most changes are in [Why each choice](docs/r
 
 ## Quick start
 
-You need Claude Code. On Windows, you also need [Git for Windows](https://gitforwindows.org), because the lead runs its commands in Git Bash. Visual work needs Node.
+You need Claude Code. On Windows, you also need [Git for Windows](https://gitforwindows.org), because Claude Code downloads plugins with Git and the lead runs its commands in Git Bash. Visual work needs Node.
 
-1. Install the plugin. In a terminal, run:
+1. Install the plugin. In a terminal, run these commands one at a time. They are the same on macOS, Linux, and Windows (PowerShell or Command Prompt):
 
    ```
-   claude plugin install gauntlet-lean --marketplace 0xPayne/gauntlet-loop-lean
+   claude plugin marketplace add 0xPayne/gauntlet-loop-lean
+   claude plugin install gauntlet-lean@gauntlet-lean
    ```
+
+   If you see `Command 'git' not found`, install Git for Windows, open a new terminal, and run them again.
 
 2. In Claude Code, in your project, run the skill with your goal:
 
@@ -73,6 +76,8 @@ When the run stops near a usage limit, wait for the reset. Then run the same com
 
 You can also pick `opus`, `sonnet`, or `haiku` at `low`, `medium`, `high`, or `xhigh` effort. If your plan includes `fable`, you can pick it too.
 
+These names follow Claude Code's current models. On the Claude API and on Claude plans, `opus` runs Opus 5.6 and `sonnet` runs Sonnet 5.6 from Claude Code 2.1.354. Check yours with `claude --version`, and run `claude update` if it is older.
+
 ### Tips
 
 - To skip permission prompts, add `--permission-mode auto` to the launch command.
@@ -92,7 +97,7 @@ Then run the skill again in each project, so the project gets the new agents and
 
 ### Install in one project only
 
-Copy the skill folder into your project, then run it as `/gauntlet-lean`:
+Copy the skill folder into your project, then run it as `/gauntlet-lean`. On Windows, run these commands in Git Bash:
 
 ```
 git clone https://github.com/0xPayne/gauntlet-loop-lean
